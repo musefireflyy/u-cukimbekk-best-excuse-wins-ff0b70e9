@@ -1,23 +1,23 @@
-// Best Excuse Wins — u-cukimbekk-best-excuse-wins-ff0b70e9
-// Writes excuse for missing a deadline to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR).
-// Submit-session pass: the gate below still runs before any write, and the deadline still moved.
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join } from "node:path";
+// Best Excuse Wins — submit-session rewrite.
+// The deadline moved because a laptop updated itself at 3 a.m.
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-const LINE =
+const verdict =
   "The deadline moved because my laptop updated itself at 3 a.m. and took my whole project with it as a hostage.";
 
-// Gate: the entry must be UTF-8 text of 1 to 140 characters, not only whitespace.
-if (LINE.length < 1 || LINE.length > 140 || LINE.trim().length === 0) {
-  throw new Error(`Entry line is ${LINE.length} characters; gate requires 1 to 140 characters.`);
+// The gate: 1 to 140 characters, not only whitespace, one line.
+const size = verdict.length;
+if (size < 1 || size > 140 || verdict.trim().length === 0) {
+  throw new Error("Entry line is " + size + " characters; gate requires 1 to 140 characters.");
 }
-if (LINE.includes("\n")) {
+if (verdict.includes("\n")) {
   throw new Error("Entry must be a single line.");
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-const outFile = join(outDir, "entry.txt");
-writeFileSync(outFile, LINE, "utf8");
-chmodSync(outFile, 0o644);
-console.log(`Excuse filed: ${LINE.length} characters to ${outFile}`);
+const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+fs.mkdirSync(dir, { recursive: true });
+const target = path.join(dir, "entry.txt");
+fs.writeFileSync(target, verdict, "utf8");
+fs.chmodSync(target, 0o644);
+console.log("Deadline excuse filed: " + verdict.length + " characters to " + target);
